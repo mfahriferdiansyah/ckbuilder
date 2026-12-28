@@ -1,0 +1,113 @@
+$ sandbox/ckb run offckb --version
+0.5.1
+
+$ npm run deploy -- --yes
+
+> hello-ckb@0.1.0 deploy
+> node scripts/deploy.js --yes
+
+🚀 Deploying 1 contract(s): hello-world
+   📁 Target: dist
+   📄 Output: deployment
+   🌐 Network: devnet
+
+🚀 Deploying contracts...
+💻 Running: offckb deploy --network devnet --target dist --output deployment --yes
+🖥️  Platform: linux
+
+🚀 Preparing to deploy 1 contract(s):
+   📄 hello-world.bc
+
+   📁 Deployment artifacts will be saved to: /work/hello-ckb/deployment
+   🌐 Network: devnet
+   🔑 Using default private key
+   🔄 Type ID: disabled (immutable)
+contract hello-world.bc deployed, tx hash: 0xa379cca68180f7e5648ef6d6e717b25a5ee2181b777e93227d92594312b4a0c8
+wait for tx confirmed on-chain...
+tx committed.
+
+📦 Saving deployment artifacts for 1 contract(s)...
+- 📄 Saving artifacts for hello-world.bc...
+- hello-world.bc deployment.toml file /work/hello-ckb/deployment/devnet/hello-world.bc/deployment.toml generated successfully.
+- Migration json file /work/hello-ckb/deployment/devnet/hello-world.bc/migrations/2026-12-28-125836.json generated successfully.
+- ✅ Successfully saved artifacts for hello-world.bc
+- 📄 Script info file generated: /work/hello-ckb/deployment/scripts.json
+
+🎉 All deployment artifacts saved successfully!
+Deploy process exited with code: 0
+
+✅ Successfully deployed all contracts!
+🎉 Deployment completed successfully!
+📁 Deployment artifacts saved to: deployment/
+
+💡 Next steps:
+   - Check the deployment artifacts in the deployment/ folder
+   - Run your tests to use the deployed contract scripts
+
+$ npx jest
+(node:9867) ExperimentalWarning: WASI is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/hello-world.mock.test.ts (6.683 s)
+  ● Console
+
+    console.log
+      
+      ╔════════════════════════════════════════════════════════
+      ║ Script Verification Summary
+      ║ Type: input lock script
+      ║ Index: 0
+      ╠════════════════════════════════════════════════════════
+      ║ STDOUT:
+      ║ Run result: 0
+      ║ All cycles: 539
+      ╠════════════════════════════════════════════════════════
+      ║ STDERR:
+      ║ 
+      ╚════════════════════════════════════════════════════════
+
+      at ScriptVerificationResult.reportSummary (node_modules/ckb-testtool/dist.commonjs/unittest/core.js:106:17)
+
+    console.log
+      
+      ╔════════════════════════════════════════════════════════
+      ║ Script Verification Summary
+      ║ Type: input type script
+      ║ Index: 0
+      ╠════════════════════════════════════════════════════════
+      ║ STDOUT:
+      ║ Script log: [DEBUG] hello-world script loaded: {}
+      ║ Run result: 0
+      ║ All cycles: 3957269(3.8M)
+      ╠════════════════════════════════════════════════════════
+      ║ STDERR:
+      ║ 
+      ╚════════════════════════════════════════════════════════
+
+      at ScriptVerificationResult.reportSummary (node_modules/ckb-testtool/dist.commonjs/unittest/core.js:106:17)
+
+PASS tests/hello-world.devnet.test.ts (7.75 s)
+  ● Console
+
+    console.log
+      Transaction sent: 0xc58fc8bb3938df740b6464ea2c3add96af9839b1074d5b835c15e52e999c60b9
+
+      at Object.<anonymous> (tests/hello-world.devnet.test.ts:54:13)
+
+
+Test Suites: 2 passed, 2 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        8.533 s, estimated 9 s
+Ran all test suites.
+
+$ sandbox/ckb show
+
+OffCKB 0.5.1 devnet    tip block: 22
+
+Contract:     hello-world.bc
+Deploy tx:    0xa379cca68180f7e5648ef6d6e717b25a5ee2181b777e93227d92594312b4a0c8
+Tx status:    committed in block 20
+Cell status:  live
+Code hash:    0x68e6c55c513149a84bfb1d733cefda13cc8189a8cca2744e7487a6ce4167c0b2
+On chain:     code hash matches
+

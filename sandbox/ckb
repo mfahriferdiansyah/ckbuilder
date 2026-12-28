@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Runs the CKB tooling in a locked container. Nothing from CKB runs on the host.
+#   sandbox/ckb up          build the image, start the container, install OffCKB
+#   sandbox/ckb run CMD...  run a command inside the container
+#   sandbox/ckb show        start the devnet if needed and show the deployed contract
+#   sandbox/ckb down        stop and remove the container (the work volume stays)
+set -euo pipefail
+
+NAME=ckbuilders
+VOLUME=ckbuilders-work
+OFFCKB_VERSION=0.5.1
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+
+run() {
+  local tty=()
+  if [ -t 0 ] && [ -t 1 ]; then tty=(-it); fi
+  docker exec "${tty[@]}" "$NAME" "$@"
+}
+
+up() {
+  if [ -z "$(docker ps -q -f "name=^$NAME\$")" ]; then
+    docker build -q -t "$NAME" "$HERE" >/dev/null
+    docker network inspect "$NAME" >/dev/null 2>&1 || docker network create "$NAME" >/dev/null
+    docker rm -f "$NAME" >/dev/null 2>&1 || true
+    # No host mounts, no published ports, no secrets: only a named volume.
+    docker run -d --init --name "$NAME" --hostname ckb-devnet \
+      --cap-drop ALL --security-opt no-new-privileges \
+      --user node --network "$NAME" \
+      -v "$VOLUME":/work "$NAME" >/dev/null
+  fi
+  if [ "$(docker exec "$NAME" offckb --version 2>/dev/null || true)" != "$OFFCKB_VERSION" ]; then
+    docker exec "$NAME" npm install -g "@offckb/cli@$OFFCKB_VERSION"
+  fi
+}
+
+down() {
+  docker exec "$NAME" offckb node stop || true
+  docker rm -f "$NAME"
+}
+
+case "${1:-}" in
+  up) up ;;
+  run) shift; run "$@" ;;
+  show) up; docker exec -i "$NAME" bash -s < "$HERE/show.sh" ;;
+  down) down ;;
+  *) sed -n '3,6p' "$0"; exit 1 ;;
+esac
